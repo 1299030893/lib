@@ -205,6 +205,9 @@ class HttpClientImpl(HttpClientInterface):
         
         # 6. enable verify
         if is_https:
+            SUPPORT_CIPHERS = "ECDHE-ECDSA-AES256-CCM:ECDHE-RSA-AES256-GCM-SHA384:!CHACHA20"
+            self.__curl.setopt(pycurl.SSL_CIPHER_LIST, SUPPORT_CIPHERS)
+            self.__curl.setopt(pycurl.SSLVERSION, pycurl.SSLVERSION_TLSv1_2)
             if is_verify:
                 self.__curl.setopt(pycurl.SSL_VERIFYPEER, 1) 
                 self.__curl.setopt(pycurl.SSL_VERIFYHOST, 2)
