@@ -1,0 +1,78 @@
+#
+# Copyright (c) 2013 Sony Corporation.
+# All rights reserved.
+#
+
+
+##################################################
+# Include Global Settings
+##################################################
+include ./Makefile.inc
+BUILD_DIR = ./build/
+TRUNK_PATH   :=../../../../Corsica_adv/trunk
+
+ROOTFS := $(TRUNK_PATH)/target/rfs_814x
+TARGET_WA_DIR:=$(ROOTFS)/opt/wa
+
+##################################################
+# Compiler
+##################################################
+CC           := ${TRUNK_PATH}/ti_tools/cgt_a8/arm-2009q1/bin/arm-none-linux-gnueabi-gcc
+
+##################################################
+# Build settings
+##################################################
+vpath %.c $(SRC_DIR)
+
+##################################################
+# Source files
+##################################################
+
+SRCS:= \
+	stm_cmdexecute.c 
+
+##################################################
+# Include files
+##################################################
+INCLUDES:=
+
+##################################################
+# config options
+##################################################
+CFLAGS += -I$(EZSDK)/linux_devkit/arm-none-linux-gnueabi/usr/include/
+CFLAGS += -L$(EZSDK)/linux_devkit/arm-none-linux-gnueabi/usr/lib/
+LDFLAGS= -shared
+
+##################################################
+# Target 
+##################################################
+
+TARGET_NAME:=	libSTMcmdexecute.so
+TARGET=			$(BUILD_DIR)$(TARGET_NAME)
+OBJS=			$(SRCS:%.c=$(BUILD_DIR)%.o)
+DEPENDS=		$(SRCS:%.c=$(BUILD_DIR)%.d)
+
+##################################################
+# Rules
+##################################################
+
+.PHONY:		clean 
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+		$(CC) $(LDFLAGS) $(CFLAGS) $(INCLUDES) -o $@ $(OBJS)
+
+$(BUILD_DIR)%.o: %.c
+		$(CC) $(CFLAGS) $(INCLUDES) $< -o $@
+
+-include $(DEPENDS)
+
+$(BUILD_DIR)%.d: %.c
+	$(call makedep, $@, $<)
+
+clean:
+	$(RM) -rf $(TARGET) $(OBJS) $(DEPENDS)
+
+install:
+	install ${TARGET} $(TARGET_WA_DIR)/lib/
